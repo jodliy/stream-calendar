@@ -3,43 +3,66 @@
 <head>
 <meta charset="utf-8">
 <title>Stream Calendar 2027</title>
-<meta name="claude:search" content="تقويم بثوث تويتش لسنة 2027 على خلفية رمادية مربعات. زر في الوسط يفتح السنة والشهور الـ12 بالإنجليزي، وعند اختيار شهر تظهر أيامه الملونة مع اسم أفضل متفاعل MVB، وتوب 10 في الأسفل وتسجيل دخول تويتش في الزاوية.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+:root{color-scheme:dark;
 --pink:#eed7e9;--bg:#2b2b2d;--grid:rgba(255,255,255,.08);--text:#f4f1f3;--muted:#a9a3a8;--off:#3d3d40;--card:#353538;--line:#48484c}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;position:relative;overflow-x:hidden;background-color:var(--bg);
 background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;
 color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif}
-.view{position:relative;z-index:1}
-.hide{display:none}
-.user{position:absolute;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:8px;direction:ltr}
+.hide{display:none!important}
+.sr{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ===== القلوب تطلع لفوق وتتكرر ===== */
+#hearts{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.heart{position:absolute;top:100%;display:block;opacity:0;animation:rise linear infinite;will-change:transform,opacity;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+@keyframes rise{
+  0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}
+  8%{opacity:.95}
+  50%{transform:translate3d(var(--sway),-60vh,0) rotate(8deg)}
+  92%{opacity:.95}
+  100%{transform:translate3d(calc(var(--sway)*-1),-118vh,0) rotate(-8deg);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.heart{animation:none;opacity:.8;top:var(--y)}html{scroll-behavior:auto}}
+
+.view{position:relative;z-index:1;min-height:100vh}
+
+/* ===== حساب تويتش ===== */
+.user{position:fixed;top:14px;right:14px;z-index:10;display:flex;align-items:center;gap:8px;direction:ltr;padding-top:env(safe-area-inset-top,0px)}
 .av{width:38px;height:38px;border-radius:50%;border:2px solid var(--pink);object-fit:cover}
 .un{font-weight:700}
 .login,.out{border:0;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;color:#fff}
 .login{background:#9146ff}
 .out{background:var(--line);font-size:12px;padding:5px 9px}
-#intro{min-height:100vh;display:flex;align-items:center;justify-content:center}
-.start{background:var(--pink);color:#2b2b2d;border:0;border-radius:18px;padding:22px 46px;font:inherit;font-size:28px;font-weight:800;cursor:pointer;direction:ltr}
-.start:hover,.tile:hover{filter:brightness(1.06);transform:translateY(-2px)}
-#home,#month{max-width:820px;margin:0 auto;padding:70px 16px 50px}
-.year{text-align:center;font-size:56px;margin:0;color:var(--pink);letter-spacing:2px}
+
+/* ===== المقدمة ===== */
+#intro{display:flex;align-items:center;justify-content:center}
+.startwrap{position:relative;direction:ltr}
+.start{background:var(--pink);color:#2b2b2d;border:0;border-radius:22px;padding:26px 56px;font-family:"Lexend","Tajawal",sans-serif;font-style:italic;font-size:clamp(24px,5vw,40px);font-weight:800;text-transform:lowercase;cursor:pointer;transition:transform .2s,filter .2s}
+.start:hover{filter:brightness(1.06);transform:translateY(-3px)}
+#bunny{position:absolute;right:-62px;top:-64px;width:clamp(90px,16vw,150px);image-rendering:pixelated;pointer-events:none;z-index:2}
+.hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:var(--muted);font-size:14px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+
+/* ===== الأشهر ===== */
+#home,#month{max-width:860px;margin:0 auto;padding:70px 16px 60px}
+#home{display:flex;flex-direction:column;justify-content:center}
+.year{text-align:center;font-size:clamp(44px,9vw,64px);margin:0;color:var(--pink);letter-spacing:2px;font-family:"Lexend","Tajawal",sans-serif}
 .sub{text-align:center;color:var(--muted);margin:4px 0 26px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;direction:ltr}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:360px){.tiles{grid-template-columns:repeat(2,1fr)}}
-.tile{background:var(--pink);color:#2b2b2d;border:0;border-radius:14px;padding:26px 6px;text-align:center;cursor:pointer;font:inherit}
+.tile{background:var(--pink);color:#2b2b2d;border:0;border-radius:14px;padding:26px 6px;text-align:center;cursor:pointer;font:inherit;transition:transform .18s,filter .18s,box-shadow .18s}
+.tile:hover{filter:brightness(1.07);transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.3)}
 .tile b{display:block;font-size:18px}
 .tile span{font-size:12px;color:#6b5a67}
-.back{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;margin-bottom:14px}
-.mt{text-align:center;font-size:28px;margin:0 0 18px;direction:ltr;color:var(--pink)}
-.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;direction:ltr}
-.d{aspect-ratio:1;border-radius:10px;background:var(--off);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;min-width:0;overflow:hidden}
-.d .n{font-size:12px;color:var(--muted);line-height:1}
-.d .m{font-size:12px;font-weight:700;color:#000;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.d.on .n{color:#000}
+.tile.cur{outline:3px solid #fff;outline-offset:2px}
+
 .top{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .top h2{margin:0 0 12px;text-align:center}
 .row{display:flex;align-items:center;gap:12px;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -48,23 +71,65 @@ color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif}
 .row .name{flex:1;font-weight:600}
 .row .cnt{color:var(--muted);font-size:14px}
 .empty-msg{text-align:center;color:var(--muted)}
+
+/* ===== الأيام ===== */
+.back{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;margin-bottom:14px}
+.back:hover{background:var(--line)}
+.mt{text-align:center;font-size:28px;margin:0 0 6px;direction:ltr;color:var(--pink);font-family:"Lexend","Tajawal",sans-serif}
+.cnt-m{text-align:center;color:var(--muted);margin:0 0 22px;direction:ltr}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;direction:ltr}
+.d{position:relative;aspect-ratio:1;border-radius:10px;background:var(--off);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;min-width:0}
+.d .n{font-size:13px;color:var(--muted);line-height:1}
+.d .m{font-size:12px;font-weight:700;color:#000;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d.on .n{color:#000;font-weight:700}
+.d .star{position:absolute;top:-13px;left:-9px;width:38px;height:38px;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--dl,0s)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(-8deg)}}
 </style>
 </head>
 <body>
+
+<!-- رسومات القلب والنجمة (تتكرر بـ use) -->
+<svg class="sr" aria-hidden="true">
+  <defs>
+    <radialGradient id="hg" cx="35%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f7e3f0"/><stop offset="1" stop-color="#deb3cf"/>
+    </radialGradient>
+    <symbol id="heart" viewBox="0 0 64 58">
+      <path d="M32 56C10 40 2 29 2 18 2 9 9 2 18 2c6 0 11 3 14 8 3-5 8-8 14-8 9 0 16 7 16 16 0 11-8 22-30 38z" fill="url(#hg)"/>
+      <ellipse cx="19" cy="15" rx="7.5" ry="4" fill="#fff" opacity=".85" transform="rotate(-32 19 15)"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 100 100">
+      <polygon points="50,4 62,37 97,38 69,59 80,94 50,73 20,94 31,59 3,38 38,37" fill="#dcf9fa" stroke="#bfeef0" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="42" cy="54" r="2.6" fill="#6b5a67"/><circle cx="58" cy="54" r="2.6" fill="#6b5a67"/>
+      <path d="M45 61q5 5 10 0" stroke="#6b5a67" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="60" r="3.2" fill="#f7b2d0" opacity=".8"/><circle cx="64" cy="60" r="3.2" fill="#f7b2d0" opacity=".8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="hearts" aria-hidden="true"></div>
 <div class="user" id="user"></div>
 
-<section class="view" id="intro"><button class="start" id="start">Stream Calendar</button></section>
+<section class="view" id="intro">
+  <div class="startwrap">
+    <button class="start" id="start">stream calendar</button>
+    <!-- حط صورة الأرنب باسم bunny.png جنب index.html وتظهر لحالها -->
+    <img id="bunny" src="bunny.png" alt="" onerror="this.remove()">
+  </div>
+  <div class="hint">▼</div>
+</section>
 
-<section class="view hide" id="home">
+<section class="view" id="home">
   <h1 class="year">2027</h1>
   <div class="sub">اضغط على الشهر عشان تشوف أيام البث</div>
   <div class="tiles" id="tiles"></div>
-  <div class="top"><h2>🏆 Top 10 MVB</h2><div id="top"></div></div>
+  <div class="top"><h2>🏆 Top 5 MVB</h2><div id="top"></div></div>
 </section>
 
 <section class="view hide" id="month">
-  <button class="back" id="back">← رجوع</button>
+  <button class="back" id="back">↑ رجوع للأشهر</button>
   <h2 class="mt" id="mt"></h2>
+  <div class="cnt-m" id="cm"></div>
   <div class="days" id="days"></div>
 </section>
 
@@ -73,17 +138,40 @@ const $=id=>document.getElementById(id);
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const YEAR=2027, pad=n=>String(n).padStart(2,"0");
 
+/* ===== القلوب ===== */
+(function(){
+  const box=$("hearts"), N=16;
+  for(let i=0;i<N;i++){
+    const s=28+Math.random()*34;
+    const h=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    h.setAttribute("class","heart");
+    h.setAttribute("viewBox","0 0 64 58");
+    h.innerHTML='<use href="#heart"/>';
+    h.style.width=s+"px";h.style.height=s*.9+"px";
+    h.style.left=(Math.random()*96)+"%";
+    h.style.setProperty("--sway",(Math.random()*50-25)+"px");
+    h.style.setProperty("--y",(Math.random()*90)+"%");
+    h.style.animationDuration=(10+Math.random()*10)+"s";
+    h.style.animationDelay=(-Math.random()*20)+"s";
+    box.appendChild(h);
+  }
+})();
+
 /* ===== تسجيل الدخول بتويتش =====
-   سجّل تطبيقك في dev.twitch.tv/console وحط الـ Client ID هنا */
+   سجّل تطبيقك في dev.twitch.tv/console وحط الـ Client ID هنا.
+   وفي إعدادات التطبيق خلّ OAuth Redirect URL هو رابط موقعك بالضبط
+   مثال: https://اسمك.github.io/اسم-الريبو/ */
 const CLIENT_ID="ضع_Client_ID_هنا";
 const store={
   get(k){try{return localStorage.getItem(k)}catch(e){return null}},
   set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
   del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
+const redirectUri=()=>location.origin+location.pathname.replace(/index\.html$/,"");
 const hp=new URLSearchParams(location.hash.slice(1));
 if(hp.get("access_token")){
-  store.set("tw_token",hp.get("access_token"));
+  if(hp.get("state")&&hp.get("state")===store.get("tw_state"))store.set("tw_token",hp.get("access_token"));
+  store.del("tw_state");
   history.replaceState(null,"",location.pathname+location.search);
 }
 function renderUser(u){
@@ -98,15 +186,17 @@ function renderUser(u){
     const b=document.createElement("button");b.className="login";b.textContent="Login with Twitch";
     b.onclick=()=>{
       if(CLIENT_ID.startsWith("ضع")){b.textContent="حط Client ID في الكود";return}
-      const ru=encodeURIComponent(location.origin+location.pathname);
-      location.href=`https://id.twitch.tv/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${ru}&response_type=token`;
+      const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
+      store.set("tw_state",st);
+      location.href="https://id.twitch.tv/oauth2/authorize?client_id="+encodeURIComponent(CLIENT_ID)
+        +"&redirect_uri="+encodeURIComponent(redirectUri())+"&response_type=token&state="+st;
     };
     box.appendChild(b);
   }
 }
 async function loadUser(){
   const t=store.get("tw_token");
-  if(!t)return renderUser(null);
+  if(!t||CLIENT_ID.startsWith("ضع"))return renderUser(null);
   try{
     const r=await fetch("https://api.twitch.tv/helix/users",{headers:{Authorization:"Bearer "+t,"Client-Id":CLIENT_ID}});
     if(!r.ok)throw new Error("auth");
@@ -115,57 +205,90 @@ async function loadUser(){
 }
 loadUser();
 
-/* ===== البيانات تنقرأ من data.json (البوت هو اللي يعبيه) ===== */
-fetch("data.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})).then(function(DATA){
+/* ===== البيانات تنقرأ من data.json (البوت هو اللي يعبيه) =====
+   الشكل: {"2027-01-01":"اسم الـ MVB","2027-01-03":"اسم ثاني"}
+   اليوم اللي له مفتاح = بث (نجمة + لون). اللي ما له = رمادي بدون نجمة. */
+fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(function(DATA){
+  if(!DATA||typeof DATA!=="object"||Array.isArray(DATA))DATA={};
+  const has=k=>Object.prototype.hasOwnProperty.call(DATA,k);
+  const nameOf=k=>typeof DATA[k]==="string"?DATA[k].trim():"";
+
   const PALETTE=["#ff9ec7","#ffe08a","#9be8b5","#9fd3f5","#d1b3ff","#ffb38a","#8fe8dc","#f7b2e0"];
   const colorOf={};
-  function color(n){if(!(n in colorOf))colorOf[n]=PALETTE[Object.keys(colorOf).length%PALETTE.length];return colorOf[n]}
+  function color(n){if(!n)return "#ffd6ea";if(!(n in colorOf))colorOf[n]=PALETTE[Object.keys(colorOf).length%PALETTE.length];return colorOf[n]}
+  const monthCount=m=>Object.keys(DATA).filter(k=>k.startsWith(`${YEAR}-${pad(m+1)}-`)).length;
 
   MONTHS.forEach((name,m)=>{
-    const n=Object.keys(DATA).filter(k=>k.startsWith(`${YEAR}-${pad(m+1)}-`)).length;
-    const b=document.createElement("button");b.className="tile";
+    const n=monthCount(m);
+    const b=document.createElement("button");b.className="tile";b.dataset.m=m;
     b.innerHTML="<b></b><span></span>";
-    b.children[0].textContent=name;b.children[1].textContent=n+" streams";
+    b.children[0].textContent=name;b.children[1].textContent=n+(n===1?" stream":" streams");
     b.onclick=()=>{location.hash=name.toLowerCase()};
     $("tiles").appendChild(b);
   });
 
   function renderMonth(m){
     $("mt").textContent=MONTHS[m]+" "+YEAR;
+    const n=monthCount(m);
+    $("cm").textContent=n+(n===1?" stream":" streams");
     const box=$("days");box.innerHTML="";
     const days=new Date(YEAR,m+1,0).getDate();
+    let si=0;
     for(let d=1;d<=days;d++){
-      const mvb=DATA[`${YEAR}-${pad(m+1)}-${pad(d)}`];
-      const e=document.createElement("div");e.className="d"+(mvb?" on":"");
-      e.innerHTML='<span class="n"></span>'+(mvb?'<span class="m"></span>':"");
-      e.children[0].textContent=d;
-      if(mvb){e.style.background=color(mvb);e.children[1].textContent=mvb;e.title="MVB: "+mvb}
+      const key=`${YEAR}-${pad(m+1)}-${pad(d)}`;
+      const on=has(key), mvb=nameOf(key);
+      const e=document.createElement("div");e.className="d"+(on?" on":"");
+      const num=document.createElement("span");num.className="n";num.textContent=d;e.appendChild(num);
+      if(on){
+        e.style.background=color(mvb);
+        if(mvb){
+          const nm=document.createElement("span");nm.className="m";nm.textContent=mvb;e.appendChild(nm);
+          e.title="MVB: "+mvb;
+        }
+        const st=document.createElementNS("http://www.w3.org/2000/svg","svg");
+        st.setAttribute("class","star");st.setAttribute("viewBox","0 0 100 100");
+        st.innerHTML='<use href="#star"/>';
+        st.style.setProperty("--dl",(si++*0.04)+"s");
+        e.appendChild(st);
+      }
       box.appendChild(e);
     }
+    document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("cur",+t.dataset.m===m));
   }
-  function show(id){["intro","home","month"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+
+  const go=id=>{const el=$(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
   function route(){
     const h=location.hash.slice(1).toLowerCase();
     const i=MONTHS.findIndex(x=>x.toLowerCase()===h);
-    if(i>=0){renderMonth(i);show("month")}
-    else if(h==="calendar")show("home");
-    else show("intro");
+    if(i>=0){
+      renderMonth(i);$("month").classList.remove("hide");
+      requestAnimationFrame(()=>go("month"));
+    }else if(h==="calendar"){
+      go("home");
+    }else{
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
   }
-  $("start").onclick=()=>{location.hash="calendar"};
-  $("back").onclick=()=>{location.hash="calendar"};
+  $("start").onclick=()=>{
+    if(location.hash==="#calendar")go("home");else location.hash="calendar";
+  };
+  $("back").onclick=()=>{
+    if(location.hash==="#calendar")go("home");else location.hash="calendar";
+  };
   window.addEventListener("hashchange",route);
 
-  const counts={};Object.values(DATA).forEach(n=>counts[n]=(counts[n]||0)+1);
-  const topList=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const counts={};
+  Object.keys(DATA).forEach(k=>{const n=nameOf(k);if(n)counts[n]=(counts[n]||0)+1});
+  const topList=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(!topList.length)$("top").innerHTML='<div class="empty-msg">No data yet</div>';
   topList.forEach(([n,c],i)=>{
     const r=document.createElement("div");r.className="row";
     r.innerHTML='<div class="rank"></div><div class="name"></div><div class="cnt"></div>';
     r.children[0].textContent=i+1;r.children[0].style.background=color(n);
-    r.children[1].textContent=n;r.children[2].textContent=c+" times";
+    r.children[1].textContent=n;r.children[2].textContent=c+(c===1?" time":" times");
     $("top").appendChild(r);
   });
-  route();
+  if(location.hash)route();
 });
 </script>
 </body>
