@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Stream Calendar 2027</title>
+<meta name="claude:search" content="تقويم بثوث تويتش لسنة 2027 على خلفية رمادية مربعات. زر في الوسط يفتح السنة والشهور الـ12 بالإنجليزي، وعند اختيار شهر تظهر أيامه الملونة مع اسم أفضل متفاعل MVB، وتوب 10 في الأسفل وتسجيل دخول تويتش في الزاوية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--pink:#eed7e9;--bg:#2b2b2d;--grid:rgba(255,255,255,.08);--text:#f4f1f3;--muted:#a9a3a8;--off:#3d3d40;--card:#353538;--line:#48484c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;position:relative;overflow-x:hidden;background-color:var(--bg);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;
+color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif}
+.view{position:relative;z-index:1}
+.hide{display:none}
+.user{position:absolute;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:8px;direction:ltr}
+.av{width:38px;height:38px;border-radius:50%;border:2px solid var(--pink);object-fit:cover}
+.un{font-weight:700}
+.login,.out{border:0;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;color:#fff}
+.login{background:#9146ff}
+.out{background:var(--line);font-size:12px;padding:5px 9px}
+#intro{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.start{background:var(--pink);color:#2b2b2d;border:0;border-radius:18px;padding:22px 46px;font:inherit;font-size:28px;font-weight:800;cursor:pointer;direction:ltr}
+.start:hover,.tile:hover{filter:brightness(1.06);transform:translateY(-2px)}
+#home,#month{max-width:820px;margin:0 auto;padding:70px 16px 50px}
+.year{text-align:center;font-size:56px;margin:0;color:var(--pink);letter-spacing:2px}
+.sub{text-align:center;color:var(--muted);margin:4px 0 26px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;direction:ltr}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:360px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--pink);color:#2b2b2d;border:0;border-radius:14px;padding:26px 6px;text-align:center;cursor:pointer;font:inherit}
+.tile b{display:block;font-size:18px}
+.tile span{font-size:12px;color:#6b5a67}
+.back{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;margin-bottom:14px}
+.mt{text-align:center;font-size:28px;margin:0 0 18px;direction:ltr;color:var(--pink)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;direction:ltr}
+.d{aspect-ratio:1;border-radius:10px;background:var(--off);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;min-width:0;overflow:hidden}
+.d .n{font-size:12px;color:var(--muted);line-height:1}
+.d .m{font-size:12px;font-weight:700;color:#000;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d.on .n{color:#000}
+.top{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.top h2{margin:0 0 12px;text-align:center}
+.row{display:flex;align-items:center;gap:12px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.rank{width:30px;height:30px;border-radius:50%;color:#000;display:grid;place-items:center;font-weight:700}
+.row .name{flex:1;font-weight:600}
+.row .cnt{color:var(--muted);font-size:14px}
+.empty-msg{text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="user" id="user"></div>
+
+<section class="view" id="intro"><button class="start" id="start">Stream Calendar</button></section>
+
+<section class="view hide" id="home">
+  <h1 class="year">2027</h1>
+  <div class="sub">اضغط على الشهر عشان تشوف أيام البث</div>
+  <div class="tiles" id="tiles"></div>
+  <div class="top"><h2>🏆 Top 10 MVB</h2><div id="top"></div></div>
+</section>
+
+<section class="view hide" id="month">
+  <button class="back" id="back">← رجوع</button>
+  <h2 class="mt" id="mt"></h2>
+  <div class="days" id="days"></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const YEAR=2027, pad=n=>String(n).padStart(2,"0");
+
+/* ===== تسجيل الدخول بتويتش =====
+   سجّل تطبيقك في dev.twitch.tv/console وحط الـ Client ID هنا */
+const CLIENT_ID="ضع_Client_ID_هنا";
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const hp=new URLSearchParams(location.hash.slice(1));
+if(hp.get("access_token")){
+  store.set("tw_token",hp.get("access_token"));
+  history.replaceState(null,"",location.pathname+location.search);
+}
+function renderUser(u){
+  const box=$("user");box.innerHTML="";
+  if(u){
+    const img=document.createElement("img");img.className="av";img.src=u.profile_image_url;img.alt="";
+    const s=document.createElement("span");s.className="un";s.textContent=u.display_name;
+    const o=document.createElement("button");o.className="out";o.textContent="خروج";
+    o.onclick=()=>{store.del("tw_token");renderUser(null)};
+    box.append(img,s,o);
+  }else{
+    const b=document.createElement("button");b.className="login";b.textContent="Login with Twitch";
+    b.onclick=()=>{
+      if(CLIENT_ID.startsWith("ضع")){b.textContent="حط Client ID في الكود";return}
+      const ru=encodeURIComponent(location.origin+location.pathname);
+      location.href=`https://id.twitch.tv/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${ru}&response_type=token`;
+    };
+    box.appendChild(b);
+  }
+}
+async function loadUser(){
+  const t=store.get("tw_token");
+  if(!t)return renderUser(null);
+  try{
+    const r=await fetch("https://api.twitch.tv/helix/users",{headers:{Authorization:"Bearer "+t,"Client-Id":CLIENT_ID}});
+    if(!r.ok)throw new Error("auth");
+    const j=await r.json();renderUser(j.data[0]);
+  }catch(e){store.del("tw_token");renderUser(null)}
+}
+loadUser();
+
+/* ===== البيانات تنقرأ من data.json (البوت هو اللي يعبيه) ===== */
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})).then(function(DATA){
+  const PALETTE=["#ff9ec7","#ffe08a","#9be8b5","#9fd3f5","#d1b3ff","#ffb38a","#8fe8dc","#f7b2e0"];
+  const colorOf={};
+  function color(n){if(!(n in colorOf))colorOf[n]=PALETTE[Object.keys(colorOf).length%PALETTE.length];return colorOf[n]}
+
+  MONTHS.forEach((name,m)=>{
+    const n=Object.keys(DATA).filter(k=>k.startsWith(`${YEAR}-${pad(m+1)}-`)).length;
+    const b=document.createElement("button");b.className="tile";
+    b.innerHTML="<b></b><span></span>";
+    b.children[0].textContent=name;b.children[1].textContent=n+" streams";
+    b.onclick=()=>{location.hash=name.toLowerCase()};
+    $("tiles").appendChild(b);
+  });
+
+  function renderMonth(m){
+    $("mt").textContent=MONTHS[m]+" "+YEAR;
+    const box=$("days");box.innerHTML="";
+    const days=new Date(YEAR,m+1,0).getDate();
+    for(let d=1;d<=days;d++){
+      const mvb=DATA[`${YEAR}-${pad(m+1)}-${pad(d)}`];
+      const e=document.createElement("div");e.className="d"+(mvb?" on":"");
+      e.innerHTML='<span class="n"></span>'+(mvb?'<span class="m"></span>':"");
+      e.children[0].textContent=d;
+      if(mvb){e.style.background=color(mvb);e.children[1].textContent=mvb;e.title="MVB: "+mvb}
+      box.appendChild(e);
+    }
+  }
+  function show(id){["intro","home","month"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+  function route(){
+    const h=location.hash.slice(1).toLowerCase();
+    const i=MONTHS.findIndex(x=>x.toLowerCase()===h);
+    if(i>=0){renderMonth(i);show("month")}
+    else if(h==="calendar")show("home");
+    else show("intro");
+  }
+  $("start").onclick=()=>{location.hash="calendar"};
+  $("back").onclick=()=>{location.hash="calendar"};
+  window.addEventListener("hashchange",route);
+
+  const counts={};Object.values(DATA).forEach(n=>counts[n]=(counts[n]||0)+1);
+  const topList=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(!topList.length)$("top").innerHTML='<div class="empty-msg">No data yet</div>';
+  topList.forEach(([n,c],i)=>{
+    const r=document.createElement("div");r.className="row";
+    r.innerHTML='<div class="rank"></div><div class="name"></div><div class="cnt"></div>';
+    r.children[0].textContent=i+1;r.children[0].style.background=color(n);
+    r.children[1].textContent=n;r.children[2].textContent=c+" times";
+    $("top").appendChild(r);
+  });
+  route();
+});
+</script>
+</body>
+</html>
