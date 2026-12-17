@@ -123,7 +123,7 @@ color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif}
   <h1 class="year">2027</h1>
   <div class="sub">اضغط على الشهر عشان تشوف أيام البث</div>
   <div class="tiles" id="tiles"></div>
-  <div class="top"><h2>🏆 Top 5 MVB</h2><div id="top"></div></div>
+  <div class="top"><h2>🏆 Top 5 MVP</h2><div id="top"></div></div>
 </section>
 
 <section class="view hide" id="month">
@@ -206,7 +206,7 @@ async function loadUser(){
 loadUser();
 
 /* ===== البيانات تنقرأ من data.json (البوت هو اللي يعبيه) =====
-   الشكل: {"2027-01-01":"اسم الـ MVB","2027-01-03":"اسم ثاني"}
+   الشكل: {"2027-01-01":"اسم الـ MVP","2027-01-03":"اسم ثاني"}
    اليوم اللي له مفتاح = بث (نجمة + لون). اللي ما له = رمادي بدون نجمة. */
 fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(function(DATA){
   if(!DATA||typeof DATA!=="object"||Array.isArray(DATA))DATA={};
@@ -236,14 +236,14 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).
     let si=0;
     for(let d=1;d<=days;d++){
       const key=`${YEAR}-${pad(m+1)}-${pad(d)}`;
-      const on=has(key), mvb=nameOf(key);
+      const on=has(key), mvp=nameOf(key);
       const e=document.createElement("div");e.className="d"+(on?" on":"");
       const num=document.createElement("span");num.className="n";num.textContent=d;e.appendChild(num);
       if(on){
-        e.style.background=color(mvb);
-        if(mvb){
-          const nm=document.createElement("span");nm.className="m";nm.textContent=mvb;e.appendChild(nm);
-          e.title="MVB: "+mvb;
+        e.style.background=color(mvp);
+        if(mvp){
+          const nm=document.createElement("span");nm.className="m";nm.textContent=mvp;e.appendChild(nm);
+          e.title="MVP: "+mvp;
         }
         const st=document.createElementNS("http://www.w3.org/2000/svg","svg");
         st.setAttribute("class","star");st.setAttribute("viewBox","0 0 100 100");
