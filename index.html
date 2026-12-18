@@ -226,7 +226,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")setOpen(false)});
 new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){$("home").classList.add("in");io.disconnect()}},{threshold:.3}).observe($("home"));
 
 /* ===== البيانات: data.json (MVP كل يوم) + stats.json (مجموع الرسائل) ===== */
-const getJ=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+const getJ=u=>fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 Promise.all([getJ("data.json"),getJ("stats.json")]).then(function([DATA,STATS]){
   if(!DATA||typeof DATA!=="object"||Array.isArray(DATA))DATA={};
   const has=k=>Object.prototype.hasOwnProperty.call(DATA,k);
