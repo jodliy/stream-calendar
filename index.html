@@ -148,6 +148,7 @@ img{-webkit-user-drag:none;user-select:none}
   <button id="mvpTab" aria-expanded="false" aria-controls="mvp">MVP</button>
   <h2 class="ptitle">TOP 10</h2>
   <div class="psub">اكثر ناس سعبلو في الشات</div>
+  <div class="psub" id="chatState" role="status">○ جاري الاتصال بالشات…</div>
   <div class="plist" id="plist"></div>
   <div class="pfoot"><img class="peek" src="cat-peek.png" alt="" onerror="this.remove()"><span>Thank you for being here, I appreciate it! ♡</span></div>
 </aside>
@@ -230,7 +231,7 @@ const RAW="https://raw.githubusercontent.com/jodliy/stream-calendar/main/";
 const loc=f=>fetch(f+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 const getJ=f=>fetch(RAW+f+"?t="+Math.floor(Date.now()/10000),{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>loc(f));
 function boot([DATA,STATS],first){
-  $("tiles").innerHTML="";$("plist").innerHTML="";
+  $("tiles").innerHTML="";
   if(!DATA||typeof DATA!=="object"||Array.isArray(DATA))DATA={};
   const has=k=>Object.prototype.hasOwnProperty.call(DATA,k);
   const nameOf=k=>typeof DATA[k]==="string"?DATA[k].trim():"";
@@ -278,15 +279,37 @@ function boot([DATA,STATS],first){
   $("start").onclick=toHome;$("back").onclick=toHome;
   window.onhashchange=route;
 
-  /* توب 10: الأكثر رسائل في الشات (stats.json)، وإذا ما فيه إحصائيات يستخدم عدد أيام MVP */
-  const wins={};Object.keys(DATA).forEach(k=>{const n=nameOf(k);if(n)wins[n]=(wins[n]||0)+1});
-  const totals=(STATS&&STATS.totals&&typeof STATS.totals==="object")?STATS.totals:{};
+  CUR={DATA,STATS};
+  renderTop(true);
+  const hh=location.hash.slice(1).toLowerCase(),mi=MONTHS.findIndex(x=>x.toLowerCase()===hh);
+  if(first){if(location.hash)route()}else if(mi>=0)renderMonth(mi);
+}
+/* ===== الشات المباشر: قراءة فقط من تويتش، بدون تسجيل دخول ===== */
+const CHANNEL="jodliy"; /* قناة JODLIY في تويتش */
+const IGNORE=["nightbot","streamelements","streamlabs","moobot","majek_bot"]; /* بوتات ما تنحسب */
+let CUR={DATA:{},STATS:{}};
+let LIVE=[];
+try{const v=JSON.parse(store.get("live_"+CHANNEL));if(Array.isArray(v))LIVE=v.filter(m=>m&&typeof m.n==="string"&&m.t)}catch(e){}
+
+/* توب 10 = المحفوظ في stats.json + الرسائل اللي وصلت بعد آخر حفظ */
+function renderTop(animate){
+  const {DATA,STATS}=CUR;
+  const wins={};Object.keys(DATA).forEach(k=>{const n=typeof DATA[k]==="string"?DATA[k].trim():"";if(n)wins[n]=(wins[n]||0)+1});
+  const totals=Object.assign({},STATS&&STATS.totals);
+  const saved=Date.parse(STATS&&STATS.updated)||0;
+  const dayAgo=Date.now()-12*3600*1000;
+  LIVE=LIVE.filter(m=>m.t>saved&&m.t>dayAgo);
+  LIVE.forEach(m=>{
+    const key=Object.keys(totals).find(k=>k.toLowerCase()===m.n.toLowerCase())||m.n;
+    totals[key]=(Number(totals[key])||0)+1;
+  });
   const byMsgs=Object.keys(totals).length>0;
   const list=(byMsgs?Object.entries(totals):Object.entries(wins)).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const pl=$("plist");
+  const pl=$("plist");pl.innerHTML="";
   if(!list.length)pl.innerHTML='<div class="empty-msg">No data yet</div>';
   list.forEach(([n,c],i)=>{
     const r=document.createElement("div");r.className="prow";r.style.setProperty("--i",i);
+    if(!animate)r.style.animation="none";
     r.innerHTML='<div class="prank"></div><div class="pname"><span></span><small></small></div><div class="pcnt"></div>';
     r.children[0].textContent=i+1;
     r.querySelector(".pname span").textContent=n;
@@ -295,9 +318,31 @@ function boot([DATA,STATS],first){
     r.children[2].textContent=byMsgs?Number(c).toLocaleString("en")+" msgs":c+(c===1?" MVP day":" MVP days");
     pl.appendChild(r);
   });
-  const hh=location.hash.slice(1).toLowerCase(),mi=MONTHS.findIndex(x=>x.toLowerCase()===hh);
-  if(first){if(location.hash)route()}else if(mi>=0)renderMonth(mi);
 }
+
+function connectChat(){
+  const ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+  ws.onopen=()=>{
+    ws.send("CAP REQ :twitch.tv/tags");
+    ws.send("NICK justinfan"+Math.floor(10000+Math.random()*80000));
+    ws.send("JOIN #"+CHANNEL.toLowerCase());
+  };
+  ws.onmessage=ev=>{
+    let changed=false;
+    ev.data.split("\r\n").forEach(line=>{
+      if(line.startsWith("PING")){ws.send("PONG :tmi.twitch.tv");return}
+      if(/^(@\S+ )?:tmi\.twitch\.tv ROOMSTATE #/.test(line))$("chatState").textContent="● متصل بشات "+CHANNEL;
+      const m=line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\w+ :/);
+      if(!m||IGNORE.includes(m[2].toLowerCase()))return;
+      const dn=((m[1]||"").match(/(?:^|;)display-name=([^;]*)/)||[])[1];
+      LIVE.push({n:dn||m[2],t:Date.now()});changed=true;
+    });
+    if(changed){renderTop(false);store.set("live_"+CHANNEL,JSON.stringify(LIVE.slice(-3000)))}
+  };
+  ws.onclose=()=>{$("chatState").textContent="○ انقطع الاتصال، جاري المحاولة…";setTimeout(connectChat,3000)};
+}
+connectChat();
+
 /* تحديث تلقائي كل 10 ثواني: يعيد الرسم بس إذا تغيرت البيانات */
 let lastSig="";
 function load(){
