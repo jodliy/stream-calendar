@@ -89,6 +89,23 @@ img{-webkit-user-drag:none;user-select:none}
 .star{position:absolute;top:-15px;left:-11px;width:42px;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));animation:pop .6s cubic-bezier(.3,1.7,.5,1) backwards;animation-delay:calc(var(--i)*18ms + .15s);transform:rotate(-10deg)}
 @keyframes pop{from{opacity:0;transform:scale(0) rotate(-50deg)}to{opacity:1;transform:rotate(-10deg)}}
 
+/* مربع يوم البث: إطار ذهبي وشعاع واسم MVP */
+.d.on{cursor:pointer}
+.d.on:hover,.d.on:focus-visible{z-index:5;outline:0;box-shadow:0 0 0 3px #ffd45a,0 0 22px 6px rgba(255,212,90,.65)}
+.d.on::after{content:"";position:absolute;left:-12%;right:-12%;bottom:100%;height:85px;background:linear-gradient(to top,rgba(255,220,110,.85),transparent);clip-path:polygon(0 0,100% 0,62% 100%,38% 100%);opacity:0;transform:scaleY(.2);transform-origin:bottom;transition:.35s;pointer-events:none}
+.d.on:hover::after,.d.on:focus-visible::after{opacity:1;transform:none}
+.d.on::before{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;background:#2b2b2d;color:#ffe08a;border:1px solid #ffd45a;border-radius:8px;padding:4px 10px;font:700 13px "Lexend","Tajawal",sans-serif;opacity:0;transition:opacity .25s;pointer-events:none}
+.d.on:hover::before,.d.on:focus-visible::before{opacity:1}
+
+/* بطاقة MVP وانفجار القلوب */
+#pop{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+.card{background:var(--pink);color:#2b2b2d;border:3px solid #ffd45a;border-radius:26px;padding:26px 40px;text-align:center;direction:ltr;min-width:240px;max-width:86vw;overflow-wrap:anywhere;animation:cardin .6s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes cardin{from{opacity:0;transform:scale(.3)}}
+.card .pic{width:120px;height:120px;border-radius:50%;border:4px solid #ffd45a;object-fit:cover;background:#fff;display:grid;place-items:center;margin:0 auto 12px;font-size:52px;font-weight:800}
+.card b{display:block;font:800 28px "Lexend","Tajawal",sans-serif}
+.card small{font:700 14px "Lexend",sans-serif;letter-spacing:3px}
+.boom{position:fixed;z-index:41;pointer-events:none}
+
 /* لسان MVP + لوحة التوب 10 */
 #mvp{position:fixed;top:8vh;bottom:9vh;right:0;width:clamp(300px,40vw,560px);z-index:25;background:var(--mauve);border-radius:28px 0 0 28px;color:#fff;display:flex;flex-direction:column;padding:22px 24px 18px;transform:translateX(100%);transition:transform .75s cubic-bezier(.22,1,.36,1);box-shadow:-12px 0 40px rgba(0,0,0,.35)}
 #mvp.open{transform:none}
@@ -152,6 +169,8 @@ img{-webkit-user-drag:none;user-select:none}
   <div class="plist" id="plist"></div>
   <div class="pfoot"><img class="peek" src="cat-peek.png" alt="" onerror="this.remove()"><span>Thank you for being here, I appreciate it! ♡</span></div>
 </aside>
+
+<div id="pop" class="hide" role="dialog" aria-modal="true"></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -238,7 +257,7 @@ function boot([DATA,STATS],first){
   const PALETTE=["#ff9ec7","#ffe08a","#9be8b5","#9fd3f5","#d1b3ff","#ffb38a","#8fe8dc","#f7b2e0"];
   const colorOf={};
   function color(n){if(!n)return "#ffd6ea";if(!(n in colorOf))colorOf[n]=PALETTE[Object.keys(colorOf).length%PALETTE.length];return colorOf[n]}
-  const monthCount=m=>Object.keys(DATA).filter(k=>k.startsWith(`${YEAR}-${pad(m+1)}-`)).length;
+  const monthCount=m=>[...new Set([...Object.keys(DATA),liveDay])].filter(k=>k.startsWith(`${YEAR}-${pad(m+1)}-`)).length;
 
   MONTHS.forEach((name,m)=>{
     const n=monthCount(m),b=document.createElement("button");
@@ -255,12 +274,15 @@ function boot([DATA,STATS],first){
     const box=$("days");box.innerHTML="";
     const days=new Date(YEAR,m+1,0).getDate();
     for(let d=1;d<=days;d++){
-      const key=`${YEAR}-${pad(m+1)}-${pad(d)}`,on=has(key),mvpName=nameOf(key);
+      const key=`${YEAR}-${pad(m+1)}-${pad(d)}`,on=has(key)||key===liveDay,mvpName=nameOf(key);
       const e=document.createElement("div");e.className="d"+(on?" on":"");e.style.setProperty("--i",d);
       const num=document.createElement("span");num.className="n";num.textContent=d;e.appendChild(num);
       if(on){
         e.style.background=color(mvpName);
-        if(mvpName){const nm=document.createElement("span");nm.className="m";nm.textContent=mvpName;e.appendChild(nm);e.title="MVP: "+mvpName}
+        if(mvpName){const nm=document.createElement("span");nm.className="m";nm.textContent=mvpName;e.appendChild(nm)}
+        e.dataset.tip="MVP: "+(mvpName||"coming soon");e.tabIndex=0;e.setAttribute("role","button");
+        e.onclick=ev=>{ev.stopPropagation();showMvp(mvpName,e)};
+        e.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();showMvp(mvpName,e)}};
         const st=document.createElement("img");st.className="star";st.src="star.png";st.alt="";e.appendChild(st);
       }
       box.appendChild(e);
@@ -280,6 +302,7 @@ function boot([DATA,STATS],first){
   window.onhashchange=route;
 
   CUR={DATA,STATS};
+  redraw=()=>{const i=MONTHS.findIndex(x=>x.toLowerCase()===location.hash.slice(1).toLowerCase());if(i>=0)renderMonth(i)};
   renderTop(true);
   const hh=location.hash.slice(1).toLowerCase(),mi=MONTHS.findIndex(x=>x.toLowerCase()===hh);
   if(first){if(location.hash)route()}else if(mi>=0)renderMonth(mi);
@@ -289,6 +312,9 @@ const CHANNEL="jodliy"; /* قناة JODLIY في تويتش */
 const IGNORE=["nightbot","streamelements","streamlabs","moobot","majek_bot"]; /* بوتات ما تنحسب */
 let CUR={DATA:{},STATS:{}};
 let LIVE=[];
+const lastAt={}; /* آخر رسالة محسوبة لكل شخص (مانع السبام) */
+let LOGINS={}; /* اسم العرض -> اسم الحساب، عشان الصورة */
+try{LOGINS=JSON.parse(store.get("logins"))||{}}catch(e){}
 try{const v=JSON.parse(store.get("live_"+CHANNEL));if(Array.isArray(v))LIVE=v.filter(m=>m&&typeof m.n==="string"&&m.t)}catch(e){}
 
 /* توب 10 = المحفوظ في stats.json + الرسائل اللي وصلت بعد آخر حفظ */
@@ -335,13 +361,59 @@ function connectChat(){
       const m=line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\w+ :/);
       if(!m||IGNORE.includes(m[2].toLowerCase()))return;
       const dn=((m[1]||"").match(/(?:^|;)display-name=([^;]*)/)||[])[1];
-      LIVE.push({n:dn||m[2],t:Date.now()});changed=true;
+      const now=Date.now(),name=dn||m[2];
+      if(LOGINS[name]!==m[2]){LOGINS[name]=m[2];store.set("logins",JSON.stringify(LOGINS))}
+      if(now-(lastAt[m[2]]||0)<3000)return; /* لازم 3 ثواني بين الرسالة والثانية */
+      lastAt[m[2]]=now;
+      LIVE.push({n:name,t:now});changed=true;
     });
     if(changed){renderTop(false);store.set("live_"+CHANNEL,JSON.stringify(LIVE.slice(-3000)))}
   };
   ws.onclose=()=>{$("chatState").textContent="○ انقطع الاتصال، جاري المحاولة…";setTimeout(connectChat,3000)};
 }
 connectChat();
+
+/* ===== هل القناة فاتحة بث الحين؟ (عن طريق DecAPI) ===== */
+let liveDay="",redraw=()=>{};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+function checkLive(){
+  fetch("https://decapi.me/twitch/uptime/"+CHANNEL).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+    const on=/^\d+ (second|minute|hour|day|week)/.test(t.trim());
+    const next=on?(liveDay||today()):"";
+    if(next!==liveDay){liveDay=next;redraw()}
+  }).catch(()=>{});
+}
+checkLive();setInterval(checkLive,60000);
+
+/* ===== الضغط على يوم البث ===== */
+function boom(x,y){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const NS="http://www.w3.org/2000/svg";
+  for(let i=0;i<40;i++){
+    const h=document.createElementNS(NS,"svg"),size=16+Math.random()*30;
+    h.setAttribute("viewBox","0 0 64 58");h.setAttribute("class","boom");h.innerHTML='<use href="#heart"/>';
+    h.style.cssText=`left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px`;
+    document.body.appendChild(h);
+    const a=Math.random()*Math.PI*2,r=90+Math.random()*260;
+    h.animate([{transform:"translate(0,0) scale(.2)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1.2)`,opacity:1,offset:.65},{transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r+110}px) scale(.8)`,opacity:0}],{duration:1100+Math.random()*700,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>h.remove();
+  }
+}
+function showMvp(name,el){
+  const r=el.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2);
+  const pop=$("pop"),card=document.createElement("div");card.className="card";
+  let pic=document.createElement("div");pic.className="pic";pic.textContent=name?Array.from(name)[0].toUpperCase():"♡";
+  const label=document.createElement("small");label.textContent="MVP";
+  const b=document.createElement("b");b.textContent=name||"Coming soon";
+  card.append(pic,label,b);pop.innerHTML="";pop.appendChild(card);pop.classList.remove("hide");
+  const login=LOGINS[name]||(/^\w+$/.test(name)?name.toLowerCase():"");
+  if(!login)return;
+  fetch("https://decapi.me/twitch/avatar/"+login).then(x=>x.ok?x.text():"").then(u=>{
+    if(!/^https:\/\/\S+$/.test(u.trim()))return;
+    const img=new Image();img.className="pic";img.alt="";img.onload=()=>pic.replaceWith(img);img.src=u.trim();
+  }).catch(()=>{});
+}
+$("pop").onclick=e=>{e.stopPropagation();if(e.target===$("pop"))$("pop").classList.add("hide")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pop").classList.add("hide")});
 
 /* تحديث تلقائي كل 10 ثواني: يعيد الرسم بس إذا تغيرت البيانات */
 let lastSig="";
